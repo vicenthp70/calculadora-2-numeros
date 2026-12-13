@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de dos números — Vicente Hernández</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 32px; width: 100%; max-width: 440px; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+  h1 { font-size: 1.5rem; margin-bottom: 8px; }
+  p.sub { color: #94a3b8; margin-bottom: 24px; font-size: .95rem; }
+  label { display: block; font-size: .9rem; color: #cbd5e1; margin-bottom: 6px; }
+  input { width: 100%; padding: 12px 14px; font-size: 1.1rem; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; margin-bottom: 16px; }
+  input:focus { outline: 2px solid #38bdf8; border-color: transparent; }
+  .ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+  button.op { padding: 14px 0; font-size: 1.4rem; border: none; border-radius: 10px; background: #334155; color: #f8fafc; cursor: pointer; transition: background .15s; }
+  button.op:hover { background: #475569; }
+  button.op.activa { background: #0284c7; }
+  button.calcular { width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 600; border: none; border-radius: 10px; background: #0284c7; color: white; cursor: pointer; }
+  button.calcular:hover { background: #0369a1; }
+  .resultado { margin-top: 24px; padding: 18px; border-radius: 10px; background: #0f172a; border: 1px solid #334155; text-align: center; min-height: 76px; display: flex; flex-direction: column; justify-content: center; }
+  .resultado .expr { color: #94a3b8; font-size: .95rem; }
+  .resultado .valor { font-size: 2rem; font-weight: 700; color: #38bdf8; }
+  .resultado .error { color: #f87171; font-size: 1rem; }
+  footer { margin-top: 20px; text-align: center; color: #64748b; font-size: .85rem; }
+  footer a { color: #38bdf8; text-decoration: none; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Calculadora de dos números</h1>
+    <p class="sub">Captura dos números, elige la operación y pulsa Calcular.</p>
+    <label for="num1">Primer número</label>
+    <input id="num1" type="number" step="any" placeholder="Ej. 25">
+    <label for="num2">Segundo número</label>
+    <input id="num2" type="number" step="any" placeholder="Ej. 4">
+    <div class="ops" role="group" aria-label="Operación">
+      <button class="op activa" data-op="+" title="Sumar">+</button>
+      <button class="op" data-op="-" title="Restar">−</button>
+      <button class="op" data-op="*" title="Multiplicar">×</button>
+      <button class="op" data-op="/" title="Dividir">÷</button>
+    </div>
+    <button class="calcular" id="calcular">Calcular</button>
+    <div class="resultado" id="resultado">
+      <span class="expr">El resultado aparecerá aquí</span>
+    </div>
+    <footer>Proyecto de <a href="https://blog-vicente.netlify.app/">Vicente Hernández</a></footer>
+  </main>
+<script>
+  let operacion = "+";
+  const botones = document.querySelectorAll("button.op");
+  botones.forEach(b => b.addEventListener("click", () => {
+    botones.forEach(x => x.classList.remove("activa"));
+    b.classList.add("activa");
+    operacion = b.dataset.op;
+  }));
+  const simbolos = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+  function calcular() {
+    const a = parseFloat(document.getElementById("num1").value);
+    const b = parseFloat(document.getElementById("num2").value);
+    const caja = document.getElementById("resultado");
+    if (Number.isNaN(a) || Number.isNaN(b)) {
+      caja.innerHTML = '<span class="error">Captura los dos números para calcular.</span>';
+      return;
+    }
+    if (operacion === "/" && b === 0) {
+      caja.innerHTML = '<span class="error">No se puede dividir entre cero.</span>';
+      return;
+    }
+    let r;
+    switch (operacion) {
+      case "+": r = a + b; break;
+      case "-": r = a - b; break;
+      case "*": r = a * b; break;
+      case "/": r = a / b; break;
+    }
+    const bonito = Number.isInteger(r) ? r : Math.round(r * 1000000) / 1000000;
+    caja.innerHTML = '<span class="expr">' + a + " " + simbolos[operacion] + " " + b + ' =</span><span class="valor">' + bonito + "</span>";
+  }
+  document.getElementById("calcular").addEventListener("click", calcular);
+  document.querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter") calcular(); }));
+</script>
+</body>
+</html>
